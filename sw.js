@@ -1,29 +1,30 @@
-const CACHE = 'ghostlink-v1';
-const LOCAL = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./icon-180.png'];
-const CDN = [
-  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js',
-  'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js'
-];
+const CACHE = 'ghostlink-v2';
+const CORE = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await Promise.allSettled(LOCAL.map(u => c.add(u)));
-    await Promise.allSettled(CDN.map(async u => {
-      try { const r = await fetch(u, {mode:'no-cors'}); await c.put(u, r); } catch(_){}
-    }));
+    await Promise.allSettled(CORE.map(u => c.add(u)));
     self.skipWaiting();
   })());
 });
-self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
 self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
-    const hit = await caches.match(e.request);
-    if (hit) return hit;
     try {
-      const res = await fetch(e.request);
+      const res = await fetch(req);
+      const c = await caches.open(CACHE);
+      c.put(req, res.clone());
       return res;
-    } catch(_) {
+    } catch (_) {
+      const hit = await caches.match(req);
       return hit || Response.error();
     }
   })());
