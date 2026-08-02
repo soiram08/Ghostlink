@@ -1,4 +1,4 @@
-const CACHE = 'ghostlink-v4';
+const CACHE = 'ghostlink-v5';
 const CORE = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-512-maskable.png','./icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

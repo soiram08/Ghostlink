@@ -876,7 +876,8 @@ function ls_set(k,v){ try{ localStorage.setItem(k,v); }catch(_){} }
 function ls_del(k){ try{ localStorage.removeItem(k); }catch(_){} }
 
 /* ---------- config / identity ---------- */
-function apiBase(){ return (ls_get('gl_api')||'').replace(/\/+$/,''); }
+const DEFAULT_API = "https://ghostlink.mariostilissanakis.workers.dev";
+function apiBase(){ return ((ls_get('gl_api')||DEFAULT_API)||'').replace(/\/+$/,''); }
 function getIdent(){ try{ const s=ls_get('gl_ident'); if(!s) return null; const o=JSON.parse(s);
   if(!o.expires || o.expires*1000<=Date.now()){ ls_del('gl_ident'); return null; } return o; }catch(_){ return null; } }
 function setIdent(o){ ls_set('gl_ident',JSON.stringify(o)); }
